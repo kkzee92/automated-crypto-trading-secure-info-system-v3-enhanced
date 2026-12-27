@@ -1,0 +1,28 @@
+name: CI Security & Quality Gates
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff
+      - name: Syntax / basic check
+        run: |
+          python -m py_compile main.py core/risk_manager.py core/indicators.py strategies/btc_strategy.py data_collectors/market_data.py security/key_manager.py
+          ruff check . || true  # Non-blocking for educational repo
+      - name: Secret scan reminder
+        run: echo "No secrets should be committed. Review diffs. Prefer paper mode."
